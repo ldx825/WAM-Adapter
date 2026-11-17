@@ -29,13 +29,21 @@
 
 ## Overview
 
-WAM-Adapter adapts a frozen **Wan2.1-T2V-1.3B** video backbone to robot control with
-**121M trainable parameters**:
+WAM-Adapter is a resource-efficient **Video-to-Action** framework built on **Wan2.1-T2V-1.3B**.
+It freezes the pretrained Video-DiT backbone, adapts it with LoRA, and lets a single shared
+forward serve both future-video supervision and action prediction:
 
-- LoRA adapts the backbone with future-video supervision.
-- A single forward pass processes the current observation and noisy future slots.
-- Temporal-group cross-layer readout fuses Current / Early-Future / Late-Future
-  representations and directly predicts an action chunk.
+- **121M trainable parameters** (98% fewer than Fast-WAM's 6.0B), without embodied pretraining.
+- **3.1 hours** to train a competitive RoboTwin 2.0 WAM on **4× RTX 4090** (20K steps).
+- **8.11× training throughput** and **3.27× inference speedup** over Fast-WAM.
+
+A temporal-group readout learns separate depth mixtures for the Current, Early-Future, and
+Late-Future K/V representations, and a lightweight decoder predicts the whole action chunk in a
+single pass — no future-video generation and no iterative action denoising.
+
+<p align="center">
+  <img src="assets/paradigm_comparison.png" alt="Architectural comparison of WAM paradigms" width="95%">
+</p>
 
 <p align="center">
   <img src="assets/architecture.png" alt="WAM-Adapter architecture" width="95%">
@@ -50,11 +58,22 @@ Core implementation: [WAMAdapter](src/wam_adapter/models/wan22/wam_adapter.py) a
 |---|---|
 | RoboTwin 2.0 (50 tasks, clean/randomized mean) | **89.0%** |
 | LIBERO (four suites) | **98.5%** |
-| LIBERO-Plus | **75.17%** |
+| LIBERO-Plus (zero-shot, 7 distribution shifts) | **76.14%** |
 
-Under the same setting, training throughput is **9.66×** that of Fast-WAM with
-**98% fewer trainable parameters** and **24.52 GiB** peak training memory.
-On an RTX 4090, inference takes **92.05 ms** per query with **3.41 GiB** peak memory.
+Compared with representative WAMs (all without embodied pretraining):
+
+| Method | Backbone / Trainable | LIBERO | RoboTwin 2.0 | LIBERO-Plus |
+|---|---|---|---|---|
+| Fast-WAM | 5B / 6.0B | 97.6 | 91.8 | 49.1 |
+| Light-WAM | 1.3B / 441M | 97.2 | 76.4 | 55.58 |
+| **WAM-Adapter** | **1.3B / 121M** | **98.5** | **89.0** | **76.14** |
+
+Efficiency on RTX 4090:
+
+- **Training**: 8.28 samples/s vs. 1.02 for Fast-WAM (**8.11×** throughput); a competitive
+  RoboTwin 2.0 WAM trains in **3.1 hours** on four RTX 4090 GPUs.
+- **Inference**: **94.53 ms** per policy query vs. 309.41 ms (**3.27×** speedup), with
+  **3.41 GiB** peak memory vs. 12.73 GiB.
 
 ## Repository Layout
 
