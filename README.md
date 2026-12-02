@@ -34,7 +34,7 @@ It freezes the pretrained Video-DiT backbone, adapts it with LoRA, and lets a si
 forward serve both future-video supervision and action prediction:
 
 - **121M trainable parameters** (98% fewer than Fast-WAM's 6.0B), without embodied pretraining.
-- **3.1 hours** to train a competitive RoboTwin 2.0 WAM on **4× RTX 4090** (20K steps).
+- **3.1 hours** to train a competitive WAM on **4× RTX 4090** (20K steps).
 - **8.11× training throughput** and **3.27× inference speedup** over Fast-WAM.
 
 A temporal-group readout learns separate depth mixtures for the Current, Early-Future, and
@@ -70,8 +70,7 @@ Compared with representative WAMs (all without embodied pretraining):
 
 Efficiency on RTX 4090:
 
-- **Training**: 8.28 samples/s vs. 1.02 for Fast-WAM (**8.11×** throughput); a competitive
-  RoboTwin 2.0 WAM trains in **3.1 hours** on four RTX 4090 GPUs.
+- **Training**: 8.28 samples/s vs. 1.02 for Fast-WAM (**8.11×** throughput); a competitive WAM trains in **3.1 hours** on four RTX 4090 GPUs.
 - **Inference**: **94.53 ms** per policy query vs. 309.41 ms (**3.27×** speedup), with
   **3.41 GiB** peak memory vs. 12.73 GiB.
 
